@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>政府采购报价概念调查</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #f0f4f8;
+            color: #1a1a2e;
+            line-height: 1.6;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a3a5c 0%, #2d5f8a 50%, #1a3a5c 100%);
+            color: #fff;
+            padding: 28px 20px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #e8b84b, #f0c75e, #e8b84b);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .notice-card {
+            background: #fff8e6;
+            border: 1px solid #f0d78c;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #8a6d2b;
+            line-height: 1.7;
+        }
+
+        .notice-card strong {
+            color: #6b5319;
+        }
+
+        .price-table-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .card-title {
+            background: linear-gradient(135deg, #1a3a5c, #2d5f8a);
+            color: #fff;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .icon {
+            font-size: 18px;
+        }
+
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .price-table th {
+            background: #eaf0f7;
+            color: #1a3a5c;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .price-table td {
+            padding: 10px 16px;
+            font-size: 14px;
+            border-top: 1px solid #eef2f7;
+        }
+
+        .price-table .price {
+            color: #c0392b;
+            font-weight: 600;
+        }
+
+        .question-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, #1a3a5c, #2d5f8a);
+            color: #fff;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .question-body {
+            padding: 16px;
+        }
+
+        .question-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #2c3e50;
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+
+        .question-text .highlight {
+            color: #1a3a5c;
+            font-weight: 700;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            border: 2px solid #e0e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: #fafcfe;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option-item:active {
+            transform: scale(0.98);
+        }
+
+        .option-item.selected {
+            border-color: #2d5f8a;
+            background: linear-gradient(135deg, #eaf2f9, #dce8f4);
+            box-shadow: 0 2px 8px rgba(45, 95, 138, 0.15);
+        }
+
+        .option-radio {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #c0cdd8;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .option-item.selected .option-radio {
+            border-color: #2d5f8a;
+            background: #2d5f8a;
+        }
+
+        .option-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .option-item.selected .option-radio::after {
+            opacity: 1;
+        }
+
+        .option-text {
+            font-size: 15px;
+            color: #34495e;
+            font-weight: 500;
+        }
+
+        .province-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .province-select {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+            border: 2px solid #e0e8f0;
+            border-radius: 10px;
+            background: #fafcfe;
+            color: #2c3e50;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a7a9a' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .province-select:focus {
+            border-color: #2d5f8a;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #1a3a5c, #2d5f8a);
+            color: #fff;
+            font-size: 17px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.25s ease;
+            margin-bottom: 30px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .submit-btn:disabled {
+            background: #b0c4d8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.96);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .success-overlay.show {
+            display: flex;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .success-icon svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        .success-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a3a5c;
+            margin-bottom: 8px;
+        }
+
+        .success-sub {
+            font-size: 14px;
+            color: #7f8c9b;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .error-toast {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #e74c3c;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 2000;
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+            animation: slideDown 0.3s ease;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .error-toast.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            0% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #9aabba;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>政府采购报价概念调查</h1>
+    <p>了解您对折扣率、优惠率、下浮率的理解</p>
+</div>
+
+<div class="container" id="mainContent">
+    <div class="notice-card">
+        <strong>📌 说明：</strong>本调查仅用于了解大家对政府采购报价概念的理解情况，<strong>没有对错之分</strong>，请根据你的理解和判断或者你省政府采购默认规则来作答。所有数据仅用于统计分析，感谢您的参与！
+    </div>
+
+    <!-- 商品标准价目表 -->
+    <div class="price-table-card">
+        <div class="card-title"><span class="icon">📋</span> 假设：招标文件载明的商品标准价目表</div>
+        <table class="price-table">
+            <thead>
+                <tr>
+                    <th>商品名称</th>
+                    <th>单价</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>花生油</td>
+                    <td class="price">100元/瓶</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 第1题 -->
+    <div class="question-card">
+        <div class="question-header">第 1 题</div>
+        <div class="question-body">
+            <div class="question-text">
+                若招标文件要求以<span class="highlight">折扣率（%）</span>报价，你报的<span class="highlight">折扣率是80%</span>，请问你报的商品单价实际为：
+            </div>
+            <div class="option-group" data-question="q1">
+                <div class="option-item" data-value="①" onclick="selectOption(this)">
+                    <div class="option-radio"></div>
+                    <span class="option-text">① 80元</span>
+                </div>
+                <div class="option-item" data-value="②" onclick="selectOption(this)">
+                    <div class="option-radio"></div>
+                    <span class="option-text">② 20元</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第2题 -->
+    <div class="question-card">
+        <div class="question-header">第 2 题</div>
+        <div class="question-body">
+            <div class="question-text">
+                若招标文件要求以<span class="highlight">优惠率（%）</span>报价，你报的<span class="highlight">优惠率是70%</span>，请问你报的商品单价实际为：
+            </div>
+            <div class="option-group" data-question="q2">
+                <div class="option-item" data-value="①" onclick="selectOption(this)">
+                    <div class="option-radio"></div>
+                    <span class="option-text">① 70元</span>
+                </div>
+                <div class="option-item" data-value="②" onclick="selectOption(this)">
+                    <div class="option-radio"></div>
+                    <span class="option-text">② 30元</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第3题 -->
+    <div class="question-card">
+        <div class="question-header">第 3 题</div>
+        <div class="question-body">
+            <div class="question-text">
+                若招标文件要求以<span class="highlight">下浮率（%）</span>报价，你报的<span class="highlight">下浮率是60%</span>，请问你报的商品单价实际为：
+            </div>
+            <div class="option-group" data-question="q3">
+                <div class="option-item" data-value="①" onclick="selectOption(this)">
+                    <div class="option-radio"></div>
+                    <span class="option-text">① 60元</span>
+                </div>
+                <div class="option-item" data-value="②" onclick="selectOption(this)">
+                    <div class="option-radio"></div>
+                    <span class="option-text">② 40元</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 省份选择 -->
+    <div class="province-card">
+        <div class="question-header">📍 您所在省份</div>
+        <div class="question-body">
+            <select class="province-select" id="province">
+                <option value="">请选择您所在的省份</option>
+                <optgroup label="直辖市">
+                    <option value="北京市">北京市</option>
+                    <option value="天津市">天津市</option>
+                    <option value="上海市">上海市</option>
+                    <option value="重庆市">重庆市</option>
+                </optgroup>
+                <optgroup label="省">
+                    <option value="河北省">河北省</option>
+                    <option value="山西省">山西省</option>
+                    <option value="辽宁省">辽宁省</option>
+                    <option value="吉林省">吉林省</option>
+                    <option value="黑龙江省">黑龙江省</option>
+                    <option value="江苏省">江苏省</option>
+                    <option value="浙江省">浙江省</option>
+                    <option value="安徽省">安徽省</option>
+                    <option value="福建省">福建省</option>
+                    <option value="江西省">江西省</option>
+                    <option value="山东省">山东省</option>
+                    <option value="河南省">河南省</option>
+                    <option value="湖北省">湖北省</option>
+                    <option value="湖南省">湖南省</option>
+                    <option value="广东省">广东省</option>
+                    <option value="海南省">海南省</option>
+                    <option value="四川省">四川省</option>
+                    <option value="贵州省">贵州省</option>
+                    <option value="云南省">云南省</option>
+                    <option value="陕西省">陕西省</option>
+                    <option value="甘肃省">甘肃省</option>
+                    <option value="青海省">青海省</option>
+                    <option value="台湾省">台湾省</option>
+                </optgroup>
+                <optgroup label="自治区">
+                    <option value="内蒙古自治区">内蒙古自治区</option>
+                    <option value="广西壮族自治区">广西壮族自治区</option>
+                    <option value="西藏自治区">西藏自治区</option>
+                    <option value="宁夏回族自治区">宁夏回族自治区</option>
+                    <option value="新疆维吾尔自治区">新疆维吾尔自治区</option>
+                </optgroup>
+                
+            </select>
+        </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitSurvey()">提 交</button>
+
+    <div class="footer">政府采购报价概念调查 · 感谢参与</div>
+</div>
+
+<!-- 成功弹窗 -->
+<div class="success-overlay" id="successOverlay">
+    <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+    </div>
+    <div class="success-text">感谢参与！</div>
+    <div class="success-sub">您的回答已成功提交</div>
+</div>
+
+<!-- 错误提示 -->
+<div class="error-toast" id="errorToast"></div>
+
+<script>
+    // ===== 轻量服务器 API 配置 =====
+    // 同域部署时保持空字符串即可；如果前后端分开部署，改成后端地址，例如：https://api.example.com
+    const API_BASE = '';
+
+    // 生成客户端ID（持久化到localStorage，用于减少重复提交）
+    function getClientId() {
+        let id = localStorage.getItem('survey_device_id');
+        if (!id) {
+            id = 'd_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('survey_device_id', id);
+        }
+        return id;
+    }
+
+    async function requestJSON(path, options = {}) {
+        const resp = await fetch(API_BASE + path, {
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                ...(options.headers || {})
+            }
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.success === false) {
+            throw new Error(data.message || '请求失败');
+        }
+        return data;
+    }
+
+    async function callApi(name, data) {
+        return requestJSON('/api/' + name, {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+
+    // ===== 投票逻辑 =====
+    const answers = { q1: '', q2: '', q3: '', province: '' };
+
+    // 检查是否已提交
+    if (localStorage.getItem('survey_submitted') === 'true') {
+        showSuccess();
+    }
+
+    function selectOption(el) {
+        const group = el.parentElement;
+        const question = group.dataset.question;
+        const value = el.dataset.value;
+
+        // 清除同组选中
+        group.querySelectorAll('.option-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+
+        // 设置选中
+        el.classList.add('selected');
+        answers[question] = value;
+    }
+
+    // 监听省份选择
+    document.getElementById('province').addEventListener('change', function () {
+        answers.province = this.value;
+    });
+
+    function showError(msg) {
+        const toast = document.getElementById('errorToast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    function showSuccess() {
+        document.getElementById('mainContent').style.display = 'none';
+        document.getElementById('successOverlay').classList.add('show');
+    }
+
+    function getErrorMessage(err) {
+        if (!err) return '未知错误';
+        if (err.error_description) return err.error_description;
+        if (err.message) return err.message;
+        if (typeof err === 'string') return err;
+        try { return JSON.stringify(err); } catch(e) { return String(err); }
+    }
+
+    async function submitSurvey() {
+        // 验证
+        if (!answers.q1) { showError('请完成第1题'); return; }
+        if (!answers.q2) { showError('请完成第2题'); return; }
+        if (!answers.q3) { showError('请完成第3题'); return; }
+        if (!answers.province) { showError('请选择您所在的省份'); return; }
+
+        // 已提交检查
+        if (localStorage.getItem('survey_submitted') === 'true') {
+            showSuccess();
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.textContent = '提交中...';
+
+        try {
+            console.log('[Survey] 开始提交...');
+            const result = await callApi('submit', { ...answers, clientId: getClientId() });
+
+            console.log('[Survey] 接口返回:', result);
+
+            if (result && result.success) {
+                localStorage.setItem('survey_submitted', 'true');
+                showSuccess();
+            } else {
+                showError((result && result.message) || '提交失败，请重试');
+                btn.disabled = false;
+                btn.textContent = '提 交';
+            }
+        } catch (e) {
+            console.error('[Survey] 提交错误:', e);
+            const errMsg = getErrorMessage(e);
+            showError('提交失败: ' + errMsg);
+            btn.disabled = false;
+            btn.textContent = '提 交';
+        }
+    }
+</script>
+
+</body>
+</html>

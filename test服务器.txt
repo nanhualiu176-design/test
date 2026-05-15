@@ -1,0 +1,21 @@
+服务器IP:175.178.126.90
+
+
+
+SSH远程登录端口号原22修改为65525
+密钥：ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDNi4KYOy55HXksSfQ/4DjN3ggqK9SL3YOd9dWI+Up0WMKuapab29tMEqArqGxF4wrsR8sI1l5P+SuLofX5vLeDx2ojuh2014EB3GnAPTcj9f2rf34QzTF50u/jZMcW7/0cZ1FluIlBASdHf12HzYXsT+TeDzCZh2ZdAme2ORJ2iE2JKAG5zDbRvE7PmBu9FsQ/UmUPu/YoBNaDu1JCVZf2s8By056Iz+jxXOfTDP0bhvK4cjU0gJyfo+34omhkiBib9dj595iNfS8aA1ItyisQZXQDePrkY8BDGQfyW8KlBiQ3oGdc3GNJ6cz9IssMqGyOA6cfHeRbgwAgygjdiV0P skey-c8sl35sp
+
+ssh -p 65525 ubuntu@175.178.126.90
+
+
+
+
+修改代码，提示词：
+你是一名全栈工程师，现在要做一项前端和后端代码的修改工作。这个项目的两个文件是原本为了部署在腾讯云cloudbase上而写的一个调查投票的页面和一个相应的后台数据统计的小应用。现在需要把这个样式和功能迁移到我在腾讯云上的新购买的轻量服务器上，请帮我修改代码中的相应参数，以能在新服务器上正常打开、提交投票、后台统计数据。
+
+
+
+
+wordpress管理后台
+admin
+RQ6alrp8m52DNuAg

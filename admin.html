@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调查统计后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f0f4f8;
+            color: #1a1a2e;
+            line-height: 1.6;
+        }
+
+        /* 登录页 */
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #1a3a5c 0%, #2d5f8a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .login-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 32px;
+            width: 360px;
+            max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            color: #1a3a5c;
+            margin-bottom: 8px;
+            font-size: 22px;
+        }
+
+        .login-box p {
+            color: #7f8c9b;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .login-box input:focus { border-color: #2d5f8a; }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 16px;
+            background: linear-gradient(135deg, #1a3a5c, #2d5f8a);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .login-box button:active { opacity: 0.9; }
+
+        .login-error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* 主界面 */
+        .main-app { display: none; }
+
+        .top-bar {
+            background: linear-gradient(135deg, #1a3a5c, #2d5f8a);
+            color: #fff;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .top-bar h1 { font-size: 18px; font-weight: 600; }
+
+        .top-bar-actions { display: flex; gap: 10px; align-items: center; }
+
+        .btn-sm {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-refresh {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .btn-refresh:hover { background: rgba(255,255,255,0.3); }
+
+        .btn-export {
+            background: #27ae60;
+            color: #fff;
+        }
+
+        .btn-export:hover { background: #219a52; }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 统计概览 */
+        .stat-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a3a5c;
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: #7f8c9b;
+            margin-top: 4px;
+        }
+
+        /* 图表区域 */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .chart-card-header {
+            background: #f8fafc;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a3a5c;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .chart-card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pie-container {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .pie-legend {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* 表格 */
+        .table-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .table-card-header {
+            background: #f8fafc;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a3a5c;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        table th {
+            background: #eaf0f7;
+            padding: 10px 14px;
+            text-align: left;
+            color: #1a3a5c;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        table td {
+            padding: 10px 14px;
+            border-top: 1px solid #eef2f7;
+        }
+
+        table tr:hover td { background: #f8fafc; }
+
+        .pct-bar {
+            display: inline-block;
+            height: 8px;
+            border-radius: 4px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .color-blue { background: #2d5f8a; }
+        .color-orange { background: #e67e22; }
+        .color-green { background: #27ae60; }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .content { padding: 12px; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .stat-overview { grid-template-columns: repeat(2, 1fr); }
+            .top-bar { padding: 12px 16px; }
+            .top-bar h1 { font-size: 15px; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9aabba;
+        }
+
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+        /* 交叉分析表格 */
+        .cross-table th, .cross-table td {
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .cross-table th:first-child, .cross-table td:first-child {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+        <h2>📊 统计后台</h2>
+        <p>请输入管理密码</p>
+        <input type="password" id="passwordInput" placeholder="请输入密码" onkeydown="if(event.key==='Enter')doLogin()">
+        <button onclick="doLogin()">登 录</button>
+        <div class="login-error" id="loginError">密码错误，请重试</div>
+    </div>
+</div>
+
+<!-- 主界面 -->
+<div class="main-app" id="mainApp">
+    <div class="top-bar">
+        <h1>📊 政府采购报价概念调查 · 统计后台</h1>
+        <div class="top-bar-actions">
+            <button class="btn-sm btn-refresh" onclick="loadStats()">🔄 刷新</button>
+            <button class="btn-sm btn-export" onclick="exportCSV()">📥 导出CSV</button>
+            <button class="btn-sm btn-logout" onclick="doLogout()">退出</button>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- 概览 -->
+        <div class="stat-overview">
+            <div class="stat-card">
+                <div class="number" id="totalCount">-</div>
+                <div class="label">总提交人数</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="provinceCount">-</div>
+                <div class="label">覆盖省份数</div>
+            </div>
+        </div>
+
+        <!-- 每题统计饼图 -->
+        <div class="charts-grid" id="chartsGrid">
+            <!-- 动态生成 -->
+        </div>
+
+        <!-- 每题详细表格 -->
+        <div id="questionTables"></div>
+
+        <!-- 省份统计 -->
+        <div class="table-card" id="provinceTable"></div>
+
+        <!-- 交叉分析 -->
+        <div class="table-card" id="crossTable"></div>
+    </div>
+</div>
+
+<script>
+    // ===== 轻量服务器 API 配置 =====
+    // 同域部署时保持空字符串即可；如果前后端分开部署，改成后端地址，例如：https://api.example.com
+    const API_BASE = '';
+
+    async function requestJSON(path, options = {}) {
+        const resp = await fetch(API_BASE + path, {
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                ...(options.headers || {})
+            }
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.success === false) {
+            throw new Error(data.message || '请求失败');
+        }
+        return data;
+    }
+
+    // ===== 常量 =====
+    const COLORS = {
+        opt1: '#2d5f8a',
+        opt2: '#e67e22',
+        opt3: '#27ae60',
+        opt4: '#8e44ad',
+    };
+
+    const Q_LABELS = {
+        q1: '第1题 · 折扣率',
+        q2: '第2题 · 优惠率',
+        q3: '第3题 · 下浮率',
+    };
+
+    const Q_TEXT = {
+        q1: '折扣率80% → 商品单价 = ？',
+        q2: '优惠率70% → 商品单价 = ？',
+        q3: '下浮率60% → 商品单价 = ？',
+    };
+
+    const OPT_LABELS = {
+        '①': '①',
+        '②': '②',
+    };
+
+    let authToken = '';
+    let statsData = null;
+
+    function getErrorMessage(err) {
+        if (!err) return '未知错误';
+        if (err.error_description) return err.error_description;
+        if (err.message) return err.message;
+        if (typeof err === 'string') return err;
+        try { return JSON.stringify(err); } catch(e) { return String(err); }
+    }
+
+    // 登录
+    async function doLogin() {
+        const pwd = document.getElementById('passwordInput').value;
+        const loginError = document.getElementById('loginError');
+        try {
+            console.log('[Admin] 调用登录接口...');
+            const result = await requestJSON('/api/verify', {
+                method: 'POST',
+                body: JSON.stringify({ password: pwd })
+            });
+
+            console.log('[Admin] verify返回:', result);
+            if (result.authenticated) {
+                authToken = result.token;
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                loadStats();
+            } else {
+                loginError.textContent = '密码错误';
+                loginError.style.display = 'block';
+            }
+        } catch (e) {
+            console.error('[Admin] 登录错误:', e);
+            const errMsg = getErrorMessage(e);
+            loginError.textContent = '登录失败: ' + errMsg;
+            loginError.style.display = 'block';
+        }
+    }
+
+    function doLogout() {
+        authToken = '';
+        document.getElementById('loginOverlay').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('loginError').style.display = 'none';
+    }
+
+    // 加载统计
+    async function loadStats() {
+        try {
+            console.log('[Admin] 调用统计接口...');
+            const result = await requestJSON('/api/stats', {
+                headers: {
+                    'Authorization': 'Bearer ' + authToken
+                }
+            });
+
+            console.log('[Admin] stats返回成功');
+            statsData = result;
+            renderStats(statsData);
+        } catch (e) {
+            console.error('[Admin] 加载统计失败:', e);
+            alert('加载统计失败: ' + getErrorMessage(e));
+        }
+    }
+
+    function renderStats(data) {
+        // 概览
+        document.getElementById('totalCount').textContent = data.total;
+        document.getElementById('provinceCount').textContent = Object.keys(data.provinces).length;
+
+        // 每题饼图
+        const chartsGrid = document.getElementById('chartsGrid');
+        chartsGrid.innerHTML = '';
+
+        ['q1', 'q2', 'q3'].forEach(q => {
+            const qData = data.questions[q];
+            const total = qData['①'] + qData['②'];
+            const pct1 = total > 0 ? (qData['①'] / total * 100).toFixed(1) : 0;
+            const pct2 = total > 0 ? (qData['②'] / total * 100).toFixed(1) : 0;
+
+            const card = document.createElement('div');
+            card.className = 'chart-card';
+            card.innerHTML = `
+                <div class="chart-card-header">${Q_LABELS[q]}</div>
+                <div class="chart-card-body">
+                    <div class="pie-container">
+                        <canvas id="pie_${q}" width="220" height="220"></canvas>
+                    </div>
+                    <div class="pie-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:${COLORS.opt1}"></div>
+                            <span>① ${qData['①']}人 (${pct1}%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:${COLORS.opt2}"></div>
+                            <span>② ${qData['②']}人 (${pct2}%)</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chartsGrid.appendChild(card);
+
+            // 绘制饼图
+            setTimeout(() => drawPie(`pie_${q}`, qData), 0);
+        });
+
+        // 每题详细表格
+        const questionTables = document.getElementById('questionTables');
+        questionTables.innerHTML = '';
+
+        ['q1', 'q2', 'q3'].forEach(q => {
+            const qData = data.questions[q];
+            const total = qData['①'] + qData['②'];
+            const pct1 = total > 0 ? (qData['①'] / total * 100).toFixed(1) : '0.0';
+            const pct2 = total > 0 ? (qData['②'] / total * 100).toFixed(1) : '0.0';
+
+            const card = document.createElement('div');
+            card.className = 'table-card';
+            card.style.marginBottom = '20px';
+            card.innerHTML = `
+                <div class="table-card-header">${Q_LABELS[q]} — ${Q_TEXT[q]}</div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>选项</th><th>人数</th><th>占比</th><th>分布</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>①</td>
+                                <td>${qData['①']}</td>
+                                <td>${pct1}%</td>
+                                <td><span class="pct-bar color-blue" style="width:${pct1 * 1.5}px"></span>${pct1}%</td>
+                            </tr>
+                            <tr>
+                                <td>②</td>
+                                <td>${qData['②']}</td>
+                                <td>${pct2}%</td>
+                                <td><span class="pct-bar color-orange" style="width:${pct2 * 1.5}px"></span>${pct2}%</td>
+                            </tr>
+                            <tr style="font-weight:600;background:#f8fafc">
+                                <td>合计</td>
+                                <td>${total}</td>
+                                <td>100%</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            questionTables.appendChild(card);
+        });
+
+        // 省份统计
+        const provinceTable = document.getElementById('provinceTable');
+        const sortedProvinces = Object.entries(data.provinces).sort((a, b) => b[1] - a[1]);
+
+        let provinceRows = '';
+        sortedProvinces.forEach(([prov, count]) => {
+            const pct = data.total > 0 ? (count / data.total * 100).toFixed(1) : '0.0';
+            provinceRows += `<tr>
+                <td>${prov}</td>
+                <td>${count}</td>
+                <td>${pct}%</td>
+                <td><span class="pct-bar color-blue" style="width:${pct * 2}px"></span>${pct}%</td>
+            </tr>`;
+        });
+
+        provinceTable.innerHTML = `
+            <div class="table-card-header">📍 各省份提交人数</div>
+            <div class="table-wrapper">
+                ${sortedProvinces.length > 0 ? `
+                <table>
+                    <thead><tr><th>省份</th><th>人数</th><th>占比</th><th>分布</th></tr></thead>
+                    <tbody>${provinceRows}</tbody>
+                </table>` : '<div class="empty-state"><div class="icon">📭</div>暂无数据</div>'}
+            </div>
+        `;
+
+        // 交叉分析
+        const crossTable = document.getElementById('crossTable');
+        const crossEntries = Object.entries(data.cross).sort((a, b) => b[1].count - a[1].count);
+
+        let crossRows = '';
+        crossEntries.forEach(([prov, cd]) => {
+            const cnt = cd.count;
+            crossRows += `<tr>
+                <td>${prov}</td>
+                <td>${cnt}</td>
+                <td>${cd.q1['①']}</td><td>${cd.q1['②']}</td>
+                <td>${cd.q2['①']}</td><td>${cd.q2['②']}</td>
+                <td>${cd.q3['①']}</td><td>${cd.q3['②']}</td>
+            </tr>`;
+        });
+
+        crossTable.innerHTML = `
+            <div class="table-card-header">📊 省份 × 题目交叉分析</div>
+            <div class="table-wrapper">
+                ${crossEntries.length > 0 ? `
+                <table class="cross-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">省份</th>
+                            <th rowspan="2">人数</th>
+                            <th colspan="2">第1题 折扣率</th>
+                            <th colspan="2">第2题 优惠率</th>
+                            <th colspan="2">第3题 下浮率</th>
+                        </tr>
+                        <tr>
+                            <th>①</th><th>②</th>
+                            <th>①</th><th>②</th>
+                            <th>①</th><th>②</th>
+                        </tr>
+                    </thead>
+                    <tbody>${crossRows}</tbody>
+                </table>` : '<div class="empty-state"><div class="icon">📭</div>暂无数据</div>'}
+            </div>
+        `;
+    }
+
+    // 绘制饼图
+    function drawPie(canvasId, qData) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = 90;
+
+        const total = qData['①'] + qData['②'];
+        if (total === 0) {
+            ctx.fillStyle = '#e0e8f0';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#9aabba';
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('暂无数据', cx, cy + 5);
+            return;
+        }
+
+        const slices = [
+            { value: qData['①'], color: COLORS.opt1, label: '①' },
+            { value: qData['②'], color: COLORS.opt2, label: '②' },
+        ];
+
+        let startAngle = -Math.PI / 2;
+
+        slices.forEach(slice => {
+            const sliceAngle = (slice.value / total) * Math.PI * 2;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, startAngle, startAngle + sliceAngle);
+            ctx.closePath();
+            ctx.fillStyle = slice.color;
+            ctx.fill();
+
+            // 标签
+            if (slice.value > 0) {
+                const midAngle = startAngle + sliceAngle / 2;
+                const labelR = r * 0.65;
+                const lx = cx + Math.cos(midAngle) * labelR;
+                const ly = cy + Math.sin(midAngle) * labelR;
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const pct = (slice.value / total * 100).toFixed(0);
+                ctx.fillText(pct + '%', lx, ly);
+            }
+
+            startAngle += sliceAngle;
+        });
+
+        // 中心白圈（甜甜圈效果）
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+
+        // 中心文字
+        ctx.fillStyle = '#1a3a5c';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(total, cx, cy - 8);
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = '#7f8c9b';
+        ctx.fillText('人', cx, cy + 12);
+    }
+
+    // 导出CSV
+    function exportCSV() {
+        if (!statsData || !statsData.raw || statsData.raw.length === 0) {
+            alert('暂无数据可导出');
+            return;
+        }
+
+        const BOM = '\uFEFF';
+        const header = '提交时间,第1题(折扣率),第2题(优惠率),第3题(下浮率),省份\n';
+        const rows = statsData.raw.map(r =>
+            `${r.timestamp},${r.q1},${r.q2},${r.q3},${r.province}`
+        ).join('\n');
+
+        const csv = BOM + header + rows;
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `调查统计_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // 自动刷新（每60秒）
+    setInterval(() => {
+        if (authToken) loadStats();
+    }, 60000);
+</script>
+
+</body>
+</html>
